@@ -1,0 +1,33 @@
+
+name: Food Delivery Build
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Create build directory
+        run: mkdir build
+
+      - name: Copy application files
+        run: |
+          cp index.html build/
+          cp style.css build/
+          cp script.js build/
+
+      - name: Generate ZIP artifact
+        run: zip -r food-delivery-build.zip build/
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: food-delivery-build
+          path: food-delivery-build.zip
