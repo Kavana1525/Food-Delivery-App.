@@ -23,13 +23,17 @@ pipeline {
                 echo 'Validating application files'
 
                 powershell '''
-                    if (!(Test-Path "index.html")) {
-                        throw "Application file is missing"
+                    $files = @("index.html", "style.css", "script.js")
+
+                    foreach ($file in $files) {
+                        if (!(Test-Path $file)) {
+                            throw "Application file is missing: $file"
+                        }
                     }
 
                     $content = Get-Content "index.html" -Raw
 
-                    if ($content -notmatch "Food Delivery Application") {
+                    if ($content -notmatch "Online Food Delivery App") {
                         throw "Application validation failed"
                     }
 
@@ -53,11 +57,11 @@ pipeline {
                     }
 
                     Compress-Archive `
-                        -Path "index.html" `
+                        -Path "index.html", "style.css", "script.js" `
                         -DestinationPath "food-delivery.zip" `
                         -Force
 
-                    Write-Host "Application package created"
+                    Write-Host "Application package created successfully"
                 '''
 
                 archiveArtifacts artifacts: 'food-delivery.zip',
@@ -93,15 +97,20 @@ pipeline {
                 echo 'Checking staging deployment'
 
                 powershell '''
-                    $app = Join-Path $env:STAGING_DIR "index.html"
+                    $files = @("index.html", "style.css", "script.js")
 
-                    if (!(Test-Path $app)) {
-                        throw "Staging deployment failed: index.html not found"
+                    foreach ($file in $files) {
+                        $path = Join-Path $env:STAGING_DIR $file
+
+                        if (!(Test-Path $path)) {
+                            throw "Staging deployment failed: $file not found"
+                        }
                     }
 
+                    $app = Join-Path $env:STAGING_DIR "index.html"
                     $content = Get-Content $app -Raw
 
-                    if ($content -notmatch "Food Delivery Application") {
+                    if ($content -notmatch "Online Food Delivery App") {
                         throw "Staging application heading verification failed"
                     }
 
@@ -120,6 +129,7 @@ pipeline {
         success {
             echo 'SUCCESS: Application deployed and verified in staging.'
         }
+
         failure {
             echo 'FAILURE: Pipeline execution failed. Check Console Output.'
         }
