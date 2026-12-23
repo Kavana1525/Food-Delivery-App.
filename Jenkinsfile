@@ -33,7 +33,7 @@ pipeline {
 
                     $content = Get-Content "index.html" -Raw
 
-                    if ($content -notmatch "Online Food Delivery App") {
+                    if ($content -notmatch "Food Delivery Application") {
                         throw "Application validation failed"
                     }
 
@@ -78,8 +78,7 @@ pipeline {
                         -Path $env:STAGING_DIR `
                         -Force | Out-Null
 
-                    Get-ChildItem -Path $env:STAGING_DIR -Force `
-                        -ErrorAction SilentlyContinue |
+                    Get-ChildItem -Path $env:STAGING_DIR -Force |
                         Remove-Item -Recurse -Force
 
                     Expand-Archive `
@@ -110,7 +109,7 @@ pipeline {
                     $app = Join-Path $env:STAGING_DIR "index.html"
                     $content = Get-Content $app -Raw
 
-                    if ($content -notmatch "Online Food Delivery App") {
+                    if ($content -notmatch "Food Delivery Application") {
                         throw "Staging application heading verification failed"
                     }
 
